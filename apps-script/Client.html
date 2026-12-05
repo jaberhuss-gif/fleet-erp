@@ -149,8 +149,8 @@ function vehiclesHtml(v){
  const admin=USER.role==='Owner';
  const rows=(v||[]).map(x=>{
   const phone=normalizeWhatsAppPhone(x.driver_phone);
-  const wa=admin&&phone&&String(x.assigned_driver||'').trim()?'<button class="btn secondary small" type="button" onclick="openFleetUpdateWhatsApp(\\''+esc(x.vehicle_id)+'\\')">WhatsApp</button>':'';
-  return '<tr><td><b>'+esc(x.plate)+'</b></td><td>'+esc((x.make||'')+' '+(x.model||''))+'</td><td>'+esc(x.site||'-')+'</td><td>'+esc(x.assigned_driver||'—')+'</td><td>'+esc(x.driver_phone||'—')+'</td><td>'+fmt(x.current_km)+'</td><td>'+status(x.status)+'</td>'+(admin?'<td><button class="btn secondary small" type="button" onclick="openVehicleEdit(\\''+esc(x.vehicle_id)+'\\')">Edit</button> '+wa+'</td>':'')+'</tr>';
+  const wa=admin&&phone&&String(x.assigned_driver||'').trim()?'<button class="btn secondary small" type="button" onclick="openFleetUpdateWhatsApp(\''+esc(x.vehicle_id)+'\')">WhatsApp</button>':'';
+  return '<tr><td><b>'+esc(x.plate)+'</b></td><td>'+esc((x.make||'')+' '+(x.model||''))+'</td><td>'+esc(x.site||'-')+'</td><td>'+esc(x.assigned_driver||'—')+'</td><td>'+esc(x.driver_phone||'—')+'</td><td>'+fmt(x.current_km)+'</td><td>'+status(x.status)+'</td>'+(admin?'<td><button class="btn secondary small" type="button" onclick="openVehicleEdit(\''+esc(x.vehicle_id)+'\')">Edit</button> '+wa+'</td>':'')+'</tr>';
  }).join('');
  const table='<div class="table-wrap"><table><thead><tr><th>Plate</th><th>Make / Model</th><th>Site</th><th>Assigned Driver</th><th>Driver Phone</th><th>Current KM</th><th>Status</th>'+(admin?'<th>Action</th>':'')+'</tr></thead><tbody>'+(rows||'<tr><td colspan="'+(admin?8:7)+'">No vehicles found.</td></tr>')+'</tbody></table></div>';
  return '<div class="page-title"><div><h2>🚙 Vehicle Master</h2><p>Vehicle identity, driver assignment and current status.</p></div>'+(admin?'<button class="btn primary" onclick="toggleVehicleForm()">+ Add Vehicle</button>':'')+'</div>'+
@@ -176,7 +176,7 @@ async function saveVehicleEdit(e){
  if(!before){alert('Vehicle record is no longer available. Refresh and try again.');return;}
  const oldDriver=String(before.assigned_driver||'').trim(),newDriver=String(el('editDriver').value||'').trim();
  const changed=oldDriver.toLowerCase()!==newDriver.toLowerCase();
- if(changed&&oldDriver&&newDriver&&!confirm('Confirm driver handover?\\n\\nOutgoing driver: '+oldDriver+'\\nIncoming driver: '+newDriver+'\\n\\nThe vehicle assignment will be updated and a handover form will open for printing.'))return;
+ if(changed&&oldDriver&&newDriver&&!confirm('Confirm driver handover?\n\nOutgoing driver: '+oldDriver+'\nIncoming driver: '+newDriver+'\n\nThe vehicle assignment will be updated and a handover form will open for printing.'))return;
  let handoverWindow=null;
  if(changed&&oldDriver&&newDriver){handoverWindow=window.open('about:blank','_blank');if(!handoverWindow)alert('The browser blocked the print window. Allow pop-ups to print the handover form automatically.');}
  const button=el('saveVehicleEditBtn');button.disabled=true;button.textContent='Saving…';
@@ -578,7 +578,7 @@ async function addTireStockForm(e){
 async function transferTireStockForm(e){
  e.preventDefault();
  try{
-  const serials=el('transferSerials').value.split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean);
+  const serials=el('transferSerials').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);
   if(!serials.length)throw new Error('Enter at least one tire serial number.');
   if(new Set(serials.map(x=>x.toLowerCase())).size!==serials.length)throw new Error('Duplicate serial numbers are not allowed.');
   const sourceSite=el('transferSource').value,destinationSite=el('transferDestination').value.trim();
@@ -642,7 +642,7 @@ function sendInspectionReminder(button){
  if(!d||Math.round((d-today)/86400000)>30){alert('Reminder is available only within 30 days of due date or when overdue.');return;}
  const v=(DATA.vehicles||[]).find(x=>String(x.vehicle_id)===String(record.vehicle_id));if(!v){alert('Vehicle not found.');return;}
  const phone=normalizeWhatsAppPhone(v.driver_phone);if(!phone){alert('No WhatsApp number is saved for this vehicle.');return;}
- const msg='Hello '+(v.assigned_driver||'Driver')+',\\n\\nReminder: Annual inspection for vehicle '+(v.plate||v.vehicle_id)+' is due on '+due+'. Please arrange it and update Fleet Management once completed.\\n\\nFleet Management';
+ const msg='Hello '+(v.assigned_driver||'Driver')+',\n\nReminder: Annual inspection for vehicle '+(v.plate||v.vehicle_id)+' is due on '+due+'. Please arrange it and update Fleet Management once completed.\n\nFleet Management';
  window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');
 }
 async function sendInspectionConfirmation(button){
@@ -650,7 +650,7 @@ async function sendInspectionConfirmation(button){
  if(!popup){alert('Please allow pop-ups to open WhatsApp.');return;}
  try{
   const p=await rpc('prepareInspectionConfirmation',TOKEN,id);
-  const message='Hello '+p.driverName+',\\n\\nPlease confirm the inspection result for vehicle '+p.vehiclePlate+'.\\nInspection: '+p.type+'\\nDue date: '+p.dueDate+'\\n\\nYES — '+p.yesUrl+'\\nNO — '+p.noUrl+'\\n\\nTap YES only if the inspection has been completed. If not completed, tap NO.\\n\\nFleet Management';
+  const message='Hello '+p.driverName+',\n\nPlease confirm the inspection result for vehicle '+p.vehiclePlate+'.\nInspection: '+p.type+'\nDue date: '+p.dueDate+'\n\nYES — '+p.yesUrl+'\nNO — '+p.noUrl+'\n\nTap YES only if the inspection has been completed. If not completed, tap NO.\n\nFleet Management';
   popup.location.href='https://wa.me/'+normalizeWhatsAppPhone(p.phone)+'?text='+encodeURIComponent(message);
   await refreshData();render();
  }catch(e){try{popup.close();}catch(x){}alert(e.message||String(e));}
@@ -821,7 +821,7 @@ async function downloadFleetExecutivePptx(){
  try{
   const result=await rpc('exportFleetExecutivePowerPoint',TOKEN);
   popup.location.href=result.downloadUrl||result.url;
-  alert('PowerPoint generated successfully: '+result.name+'\\nData as of: '+result.generatedAt);
+  alert('PowerPoint generated successfully: '+result.name+'\nData as of: '+result.generatedAt);
  }catch(e){popup.close();alert('PowerPoint export failed: '+(e.message||String(e)));}
 }
 
@@ -989,7 +989,7 @@ function openFleetUpdateWhatsApp(vehicleId){
  const phone=normalizeWhatsAppPhone(vehicle.driver_phone);
  if(!phone){alert('No WhatsApp number is saved for this driver.');return;}
  const link='https://script.google.com/macros/s/AKfycbyaodc6bLZzs0HW4H5LPCdQ2Sqq4IWOQeX7TgAgmDz06QpkWTtioaD3B7XmdVmzZR77/exec';
- const message='Dear '+(vehicle.assigned_driver||'Driver')+',\\n\\nThe old Fleet ERP link is no longer working due to a system update. Please use the new link below for all future updates and confirmations.\\n'+link+'\\n\\nمحترم ڈرائیور، سسٹم کی اپ ڈیٹ کی وجہ سے پرانا Fleet ERP لنک اب کام نہیں کر رہا۔ براہِ کرم آئندہ تمام اپ ڈیٹس اور تصدیق کے لیے نیچے دیا گیا نیا لنک استعمال کریں۔\\n'+link;
+ const message='Dear '+(vehicle.assigned_driver||'Driver')+',\n\nThe old Fleet ERP link is no longer working due to a system update. Please use the new link below for all future updates and confirmations.\n'+link+'\n\nمحترم ڈرائیور، سسٹم کی اپ ڈیٹ کی وجہ سے پرانا Fleet ERP لنک اب کام نہیں کر رہا۔ براہِ کرم آئندہ تمام اپ ڈیٹس اور تصدیق کے لیے نیچے دیا گیا نیا لنک استعمال کریں۔\n'+link;
  window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank');
 }
 function normalizeWhatsAppPhone(value){

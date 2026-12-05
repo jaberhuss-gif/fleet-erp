@@ -147,7 +147,11 @@ function vehicleTable(rows){if(!rows.length)return '<div class="empty">No vehicl
 }
 function vehiclesHtml(v){
  const admin=USER.role==='Owner';
- const rows=(v||[]).map(x=>'<tr><td><b>'+esc(x.plate)+'</b></td><td>'+esc((x.make||'')+' '+(x.model||''))+'</td><td>'+esc(x.site||'-')+'</td><td>'+esc(x.assigned_driver||'—')+'</td><td>'+esc(x.driver_phone||'—')+'</td><td>'+fmt(x.current_km)+'</td><td>'+status(x.status)+'</td>'+(admin?'<td><button class="btn secondary small" type="button" onclick="openVehicleEdit(\''+esc(x.vehicle_id)+'\')">Edit</button></td>':'')+'</tr>').join('');
+ const rows=(v||[]).map(x=>{
+  const phone=normalizeWhatsAppPhone(x.driver_phone);
+  const wa=admin&&phone&&String(x.assigned_driver||'').trim()?'<button class="btn secondary small" type="button" onclick="openFleetUpdateWhatsApp(\\''+esc(x.vehicle_id)+'\\')">WhatsApp</button>':'';
+  return '<tr><td><b>'+esc(x.plate)+'</b></td><td>'+esc((x.make||'')+' '+(x.model||''))+'</td><td>'+esc(x.site||'-')+'</td><td>'+esc(x.assigned_driver||'—')+'</td><td>'+esc(x.driver_phone||'—')+'</td><td>'+fmt(x.current_km)+'</td><td>'+status(x.status)+'</td>'+(admin?'<td><button class="btn secondary small" type="button" onclick="openVehicleEdit(\\''+esc(x.vehicle_id)+'\\')">Edit</button> '+wa+'</td>':'')+'</tr>';
+ }).join('');
  const table='<div class="table-wrap"><table><thead><tr><th>Plate</th><th>Make / Model</th><th>Site</th><th>Assigned Driver</th><th>Driver Phone</th><th>Current KM</th><th>Status</th>'+(admin?'<th>Action</th>':'')+'</tr></thead><tbody>'+(rows||'<tr><td colspan="'+(admin?8:7)+'">No vehicles found.</td></tr>')+'</tbody></table></div>';
  return '<div class="page-title"><div><h2>🚙 Vehicle Master</h2><p>Vehicle identity, driver assignment and current status.</p></div>'+(admin?'<button class="btn primary" onclick="toggleVehicleForm()">+ Add Vehicle</button>':'')+'</div>'+
  '<div id="vehicleFormWrap" class="panel hidden"><h3>Add Vehicle</h3><form onsubmit="addVehicleForm(event)"><div class="form-row"><div><label>Plate</label><input id="newPlate" required></div><div><label>Make</label><input id="newMake"></div><div><label>Model</label><input id="newModel"></div><div><label>Year</label><input id="newYear"></div><div><label>Site</label><input id="newSite"></div><div><label>Assigned Driver</label><input id="newDriver"></div><div><label>Driver Phone</label><input id="newPhone"></div><div><label>Current KM</label><input id="newKm" type="number" min="0" value="0"></div><div><label>Last Oil KM</label><input id="newOilKm" type="number" min="0" value="0"></div><div><label>Oil Interval KM</label><input id="newInterval" type="number" min="1000" value="5000"></div><div><label>Vehicle Access Code (optional)</label><input id="newPin" type="password" minlength="4" placeholder="Not required for shared Driver Portal"></div></div><div class="form-actions"><button class="btn primary">Save Vehicle</button><button type="button" class="btn secondary" onclick="toggleVehicleForm()">Cancel</button></div></form></div>'+
@@ -978,6 +982,16 @@ async function saveTicket(e){
 }
 
 async function refreshAndRender(){try{await refreshData();if(PAGE==='audit'){await loadAuditPage();return;}if(PAGE==='reports'){await loadFleetReports();return;}render();}catch(e){alert(e.message);}}
+function openFleetUpdateWhatsApp(vehicleId){
+ if(USER?.role!=='Owner')return;
+ const vehicle=(DATA?.vehicles||[]).find(x=>String(x.vehicle_id)===String(vehicleId));
+ if(!vehicle){alert('Vehicle record not found. Refresh and try again.');return;}
+ const phone=normalizeWhatsAppPhone(vehicle.driver_phone);
+ if(!phone){alert('No WhatsApp number is saved for this driver.');return;}
+ const link='https://script.google.com/macros/s/AKfycbyaodc6bLZzs0HW4H5LPCdQ2Sqq4IWOQeX7TgAgmDz06QpkWTtioaD3B7XmdVmzZR77/exec';
+ const message='Dear '+(vehicle.assigned_driver||'Driver')+',\\n\\nThe old Fleet ERP link is no longer working due to a system update. Please use the new link below for all future updates and confirmations.\\n'+link+'\\n\\nمحترم ڈرائیور، سسٹم کی اپ ڈیٹ کی وجہ سے پرانا Fleet ERP لنک اب کام نہیں کر رہا۔ براہِ کرم آئندہ تمام اپ ڈیٹس اور تصدیق کے لیے نیچے دیا گیا نیا لنک استعمال کریں۔\\n'+link;
+ window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank');
+}
 function normalizeWhatsAppPhone(value){
  let phone=String(value||'').replace(/\D/g,'');
  if(phone.startsWith('00'))phone=phone.slice(2);

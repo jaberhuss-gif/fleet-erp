@@ -1,7 +1,14 @@
+// Render owns the tire workflow only. Vehicles are read solely as a
+// reference set for validating vehicle links; no vehicle, KM, handover,
+// oil, maintenance, ticket, or inspection data is imported or written.
 const TABLES = [
-  "Vehicles", "Handovers", "KM_Records", "Oil_Changes", "Tickets",
-  "Maintenance", "Tire_Requests", "Tire_Inventory", "Tire_Installations",
-  "Tire_Stock_Movements", "Tire_Surveys", "Tire_Survey_Tires", "Inspections"
+  "Vehicles",
+  "Tire_Requests",
+  "Tire_Inventory",
+  "Tire_Installations",
+  "Tire_Stock_Movements",
+  "Tire_Surveys",
+  "Tire_Survey_Tires"
 ];
 
 function chunks(items, size) {

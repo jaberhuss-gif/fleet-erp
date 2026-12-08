@@ -182,6 +182,9 @@ export const stockIn = (payload) =>
   api.post('/inventory/stock-in', payload).then((r) => r.data);
 
 
+export const previewAppsScriptSync = () =>
+  api.post('/owner/apps-script-sync/preview', {}, { timeout: 180000 }).then((r) => r.data);
+
 export const getInventoryReportFull = (filters = {}) => {
   const params = new URLSearchParams();
   if (filters.from) params.append('from', filters.from);

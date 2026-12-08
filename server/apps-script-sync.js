@@ -1,7 +1,6 @@
 const TABLES = [
-  "Vehicles", "Handovers", "KM_Records", "Oil_Changes", "Tickets",
-  "Maintenance", "Tire_Requests", "Tire_Inventory", "Tire_Installations",
-  "Tire_Stock_Movements", "Tire_Surveys", "Tire_Survey_Tires", "Inspections"
+  "Tire_Requests", "Tire_Inventory", "Tire_Installations",
+  "Tire_Stock_Movements", "Tire_Surveys", "Tire_Survey_Tires"
 ];
 
 function chunks(items, size) {

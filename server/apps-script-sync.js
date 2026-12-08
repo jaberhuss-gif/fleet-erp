@@ -1,5 +1,3 @@
-import { query } from "./postgres.js";
-
 const TABLES = [
   "Vehicles", "Handovers", "KM_Records", "Oil_Changes", "Tickets",
   "Maintenance", "Tire_Requests", "Tire_Inventory", "Tire_Installations",

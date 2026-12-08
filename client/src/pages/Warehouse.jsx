@@ -96,7 +96,7 @@ export default function Warehouse({ user, access = {} }) {
     setForm({
       code: i.code, name: i.name, category: i.category, unit: i.unit,
       quantity: i.quantity, minStock: i.min_stock, unitCost: i.unit_cost,
-      location: i.location, supplier: i.supplier || '', notes: i.notes || ''
+      location: currentSite ? i.location : 'All Warehouses', supplier: i.supplier || '', notes: i.notes || ''
     });
     setEditing(i);
     setShowForm(true);
@@ -243,7 +243,7 @@ export default function Warehouse({ user, access = {} }) {
                   unit: i.unit,
                   min_stock: i.min_stock,
                   unit_cost: i.unit_cost,
-                  location: i.location,
+                  location: currentSite ? i.location : 'All Warehouses',
                   supplier: i.supplier || ''
                 }));
                 exportToCSV(report, "inventory", [
@@ -283,7 +283,7 @@ export default function Warehouse({ user, access = {} }) {
                   unit: i.unit,
                   min_stock: i.min_stock,
                   unit_cost: i.unit_cost,
-                  location: i.location,
+                  location: currentSite ? i.location : 'All Warehouses',
                   supplier: i.supplier || ''
                 }));
                 await exportToExcel(report, "inventory", [
@@ -407,7 +407,7 @@ export default function Warehouse({ user, access = {} }) {
                     <td>{i.unit}</td>
                     <td>{i.min_stock}</td>
                     <td>{Number(i.unit_cost).toLocaleString()}</td>
-                    <td>{i.location}</td>
+                    <td>{currentSite ? i.location : 'All Warehouses'}</td>
                     <td>{getStockBadge(i)}</td>
                     <td>{canManageItem(i) && <button className="btn btn-success" style={{ padding: '5px 8px', fontSize: '11px' }} onClick={() => openAction('in', i)}>IN</button>}</td>
                     <td>{canManageItem(i) && <button className="btn btn-warning" style={{ padding: '5px 8px', fontSize: '11px' }} onClick={() => openAction('out', i)}>OUT</button>}</td>

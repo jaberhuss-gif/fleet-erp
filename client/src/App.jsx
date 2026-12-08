@@ -19,8 +19,9 @@ import WarehouseHub from './pages/WarehouseHub';
 import WarehouseReport from './pages/WarehouseReport';
 import api from './api/client';
 import DailyKmGate from './components/DailyKmGate';
+import AppsScriptSync from './pages/AppsScriptSync';
 
-const OWNER_ONLY_TABS = new Set(['drivers', 'users', 'audit', 'backup', 'inventory-report']);
+const OWNER_ONLY_TABS = new Set(['drivers', 'users', 'audit', 'backup', 'inventory-report', 'apps-script-sync']);
 
 const TAB_MODULES = {
   gm: ['gm'],
@@ -49,7 +50,8 @@ const TAB_LABELS = {
   audit: 'Audit Log',
   backup: 'Backup',
   'driver-handovers': '📋 Driver Handovers',
-  'inventory-report': '📊 Warehouse Report'
+  'inventory-report': '📊 Warehouse Report',
+  'apps-script-sync': 'Google Sheets Sync'
 };
 
 const writeLog = (user, action, entityType, entityId, details) => {
@@ -148,7 +150,7 @@ export default function App() {
     const allTabs = ['gm', 'support-service', 'warehouse', 'fleet', 'troubleshooter', 'fleet-tickets', 'tickets', 'reports', 'advanced-reports', 'driver-handovers'];
     const visible = allTabs.filter(canViewTab);
     if (user?.role === 'Owner') {
-      return [...visible, 'drivers', 'users', 'audit', 'backup'];
+      return [...visible, 'drivers', 'users', 'audit', 'backup', 'apps-script-sync'];
     }
     return visible;
   }, [user, access]);
@@ -282,6 +284,7 @@ export default function App() {
               <button className={tab === 'users' ? 'erp-nav-btn active' : 'erp-nav-btn'} onClick={() => handleTabChange('users')}>Users</button>
               <button className={tab === 'audit' ? 'erp-nav-btn active' : 'erp-nav-btn'} onClick={() => handleTabChange('audit')}>Audit Log</button>
               <button className={tab === 'backup' ? 'erp-nav-btn active' : 'erp-nav-btn'} onClick={() => handleTabChange('backup')}>Backup</button>
+              <button className={tab === 'apps-script-sync' ? 'erp-nav-btn active' : 'erp-nav-btn'} onClick={() => handleTabChange('apps-script-sync')}>🔄 Google Sheets Sync</button>
             </div>
           )}
 
@@ -314,6 +317,7 @@ export default function App() {
           {tab === 'audit' && user.role === 'Owner' && <AuditLog />}
           {tab === 'backup' && user.role === 'Owner' && <Backup />}
           {tab === 'inventory-report' && user.role === 'Owner' && <WarehouseReport user={user} />}
+          {tab === 'apps-script-sync' && user.role === 'Owner' && <AppsScriptSync />}
         </main>
       </div>
     </div>

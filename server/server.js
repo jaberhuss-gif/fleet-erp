@@ -25,6 +25,7 @@ import { mountBuildingMaintenanceRequestRoutes } from "./building-maintenance-re
 import { mountInvoiceRoutes } from "./invoice-routes.js";
 import { handoverReportHtml } from "./handover-report.js";
 import { ensureInvoiceSchema } from "./invoice-schema.js";
+import { mountAppsScriptSyncRoutes } from "./apps-script-sync.js";
 
 const ANNUAL_INSPECTION_EMAIL_FROM = 'Hussein.Anwar@iemaadex.com';
 const ANNUAL_INSPECTION_CC_EMAILS = 'Mohamed.Hassan@iemaadex.com, Mohammed.Al-Marhabi@iemaadex.com';
@@ -285,6 +286,9 @@ app.use("/api", async (req, res, next) => {
 });
 
 app.get("/api/health", async (req, res) => res.json({ status: "ok", time: new Date().toISOString() }));
+
+// Owner-only, read-only preview from Google Apps Script. No business tables are written.
+mountAppsScriptSyncRoutes(app);
 
 // Building maintenance request routes must be mounted after JSON parsing and API authentication.
 mountBuildingMaintenanceRequestRoutes(app);
